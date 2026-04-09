@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TRACE Manufacturing Live Dashboard</title>
+    <style>
+      :root {
+        --navy: #041e4a;
+        --navy-deep: #031637;
+        --blue: #1687f4;
+        --text: #12233f;
+        --muted: #6f7f95;
+        --bg: #f2f5f9;
+        --card: #ffffff;
+        --border: #dfe5ef;
+        --pink: #ff4f6f;
+        --green: #60c454;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 290px 1fr;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        background: linear-gradient(180deg, var(--navy), var(--navy-deep));
+        color: #d7e6ff;
+        padding: 24px 18px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .brand {
+        font-size: 38px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        margin-bottom: 22px;
+      }
+
+      .section-label {
+        margin: 28px 10px 10px;
+        font-size: 13px;
+        text-transform: uppercase;
+        color: #9db5dc;
+        letter-spacing: 0.06em;
+      }
+
+      .nav {
+        display: grid;
+        gap: 8px;
+      }
+
+      .nav-item {
+        border-radius: 10px;
+        padding: 11px 14px;
+        color: #d4e4ff;
+        text-decoration: none;
+        font-size: 32px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .nav-item.active {
+        background: #1687f4;
+        color: #ffffff;
+      }
+
+      .icon {
+        width: 20px;
+        text-align: center;
+      }
+
+      .main {
+        display: grid;
+        grid-template-rows: 84px 1fr;
+      }
+
+      .topbar {
+        background: #ffffff;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: #697a92;
+      }
+
+      .avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--navy);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+
+      .content {
+        padding: 20px 20px 30px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        font-size: 52px;
+        margin: 0;
+      }
+
+      .thermo {
+        color: #e02622;
+        font-size: 48px;
+        font-weight: 700;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        min-height: 128px;
+        box-shadow: 0 6px 16px rgba(8, 28, 80, 0.04);
+      }
+
+      .card.kpi-primary {
+        background: var(--blue);
+        color: #fff;
+      }
+
+      .kpi {
+        font-size: 68px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .kpi-sub {
+        font-size: 34px;
+        font-weight: 600;
+      }
+
+      .gauge {
+        width: 150px;
+        height: 75px;
+        border: 18px solid #d9e9f8;
+        border-bottom: none;
+        border-top-left-radius: 150px;
+        border-top-right-radius: 150px;
+        position: relative;
+        margin: 2px auto 0;
+      }
+
+      .gauge::after {
+        content: "";
+        position: absolute;
+        inset: -18px;
+        border: 18px solid transparent;
+        border-top-color: var(--blue);
+        border-right-color: var(--blue);
+        border-bottom: none;
+        border-top-left-radius: 150px;
+        border-top-right-radius: 150px;
+        transform: rotate(-8deg);
+      }
+
+      .gauge-value {
+        margin-top: -8px;
+        text-align: center;
+        font-size: 56px;
+        font-weight: 700;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .panel h3 {
+        margin: 0 0 12px;
+        font-size: 40px;
+      }
+
+      .chart-wrap {
+        height: 260px;
+      }
+
+      .bars {
+        display: flex;
+        gap: 38px;
+        justify-content: space-around;
+        align-items: end;
+        height: 200px;
+        padding: 20px 10px 0;
+        border-top: 2px solid #edf2f7;
+      }
+
+      .bar {
+        width: 70px;
+        border-radius: 8px 8px 0 0;
+        background: var(--blue);
+        position: relative;
+      }
+
+      .bar.pink { background: var(--pink); }
+
+      .bar-label {
+        position: absolute;
+        top: calc(100% + 10px);
+        width: 140px;
+        left: -35px;
+        text-align: center;
+        color: #4c5d76;
+        font-size: 28px;
+      }
+
+      .line-chart {
+        width: 100%;
+        height: 210px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 14px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 28px;
+      }
+
+      th, td {
+        border-top: 1px solid #e9eef5;
+        padding: 10px 6px;
+        text-align: left;
+      }
+
+      .dot {
+        width: 12px;
+        height: 12px;
+        display: inline-block;
+        border-radius: 50%;
+        margin-right: 8px;
+        background: var(--blue);
+      }
+
+      .dot.green { background: var(--green); }
+
+      .progress {
+        width: 90px;
+        height: 10px;
+        border-radius: 10px;
+        background: #e4eefc;
+        overflow: hidden;
+      }
+
+      .progress > span {
+        display: block;
+        height: 100%;
+        background: var(--blue);
+      }
+
+      .h-bars {
+        display: grid;
+        gap: 16px;
+      }
+
+      .h-row {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr auto;
+        gap: 10px;
+        align-items: center;
+        font-size: 30px;
+      }
+
+      .track {
+        height: 14px;
+        border-radius: 8px;
+        background: #eceff5;
+      }
+
+      .track > span {
+        display: block;
+        height: 100%;
+        border-radius: 8px;
+        background: var(--pink);
+      }
+
+      .gray .track > span {
+        background: #9da6b1;
+      }
+
+      .footer {
+        margin-top: 14px;
+        color: #73849b;
+        font-size: 24px;
+      }
+
+      @media (max-width: 1350px) {
+        .app { grid-template-columns: 220px 1fr; }
+        .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">TRACE</div>
+
+        <nav class="nav">
+          <a class="nav-item active" href="#"><span class="icon">🏠</span>Dashboard</a>
+        </nav>
+
+        <div class="section-label">Manufacturing</div>
+        <nav class="nav">
+          <a class="nav-item" href="#"><span class="icon">📄</span>Work Orders</a>
+          <a class="nav-item" href="#"><span class="icon">💬</span>Instruments</a>
+          <a class="nav-item" href="#"><span class="icon">🖥</span>Stations</a>
+          <a class="nav-item" href="#"><span class="icon">📈</span>Production</a>
+        </nav>
+
+        <div class="section-label">Quality</div>
+        <nav class="nav">
+          <a class="nav-item" href="#"><span class="icon">⚡</span>Defects</a>
+          <a class="nav-item" href="#"><span class="icon">📋</span>Reports</a>
+          <a class="nav-item" href="#"><span class="icon">📊</span>Analytics</a>
+        </nav>
+
+        <div class="section-label">Admin</div>
+        <nav class="nav">
+          <a class="nav-item" href="#"><span class="icon">👤</span>Users</a>
+          <a class="nav-item" href="#"><span class="icon">⚙</span>Settings</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>☰</div>
+          <div class="top-actions">
+            <span>🔔</span>
+            <span>❓</span>
+            <div class="avatar">JD</div>
+          </div>
+        </header>
+
+        <section class="content">
+          <div class="header">
+            <div>
+              <h1>TRACE Manufacturing Live</h1>
+              <div class="muted">🕓 Updated: 04/25/2024, 11:30:45 ⟳</div>
+            </div>
+            <div class="thermo">Thermo<span style="color:#1d2129;font-weight:500">Scientific</span></div>
+          </div>
+
+          <div class="cards">
+            <div class="card kpi-primary">
+              <div class="kpi">28</div>
+              <div class="kpi-sub">Instruments in Process</div>
+            </div>
+            <div class="card">
+              <div class="gauge"></div>
+              <div class="gauge-value">96%</div>
+              <div class="kpi-sub" style="text-align:center;color:#263a57">First Pass Yield</div>
+            </div>
+            <div class="card" style="text-align:center;display:grid;place-content:center">
+              <div class="kpi">2.8</div>
+              <div class="kpi-sub" style="color:#263a57">Average Cycle Time</div>
+              <div class="muted">(hours)</div>
+            </div>
+            <div class="card" style="text-align:center;display:grid;place-content:center">
+              <div class="kpi">12</div>
+              <div class="kpi-sub" style="color:#263a57">🚚 Units Shipped Today</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card panel">
+              <h3>Work in Progress by Station</h3>
+              <div class="chart-wrap">
+                <div class="bars">
+                  <div class="bar" style="height:120px"><div class="bar-label">Assembly</div></div>
+                  <div class="bar" style="height:100px"><div class="bar-label">Final Test</div></div>
+                  <div class="bar pink" style="height:50px"><div class="bar-label">Quality Assurance</div></div>
+                  <div class="bar pink" style="height:118px"><div class="bar-label">Ship</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card panel">
+              <h3>FPY Trend</h3>
+              <svg class="line-chart" viewBox="0 0 560 210" preserveAspectRatio="none">
+                <line x1="45" y1="20" x2="45" y2="180" stroke="#d9e1ed" />
+                <line x1="45" y1="180" x2="540" y2="180" stroke="#d9e1ed" />
+                <polyline points="90,140 230,110 370,82 510,60" fill="none" stroke="#1687f4" stroke-width="4" />
+                <circle cx="90" cy="140" r="5" fill="#1687f4" />
+                <circle cx="230" cy="110" r="5" fill="#1687f4" />
+                <circle cx="370" cy="82" r="5" fill="#1687f4" />
+                <circle cx="510" cy="60" r="5" fill="#1687f4" />
+                <text x="70" y="156" font-size="22" fill="#1a2a46">88%</text>
+                <text x="492" y="48" font-size="22" fill="#1a2a46">96%</text>
+                <text x="70" y="202" font-size="20" fill="#5b6f8d">Apr 19</text>
+                <text x="300" y="202" font-size="20" fill="#5b6f8d">Find+</text>
+                <text x="480" y="202" font-size="20" fill="#5b6f8d">Apr 25</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card panel">
+              <h3>Instrument Timeline</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Serial</th>
+                    <th>Status</th>
+                    <th>Technician</th>
+                    <th>Completion</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>982164</td>
+                    <td><span class="dot"></span>Assembly</td>
+                    <td>Brown</td>
+                    <td>68% <span class="progress"><span style="width:68%"></span></span></td>
+                  </tr>
+                  <tr>
+                    <td>982097</td>
+                    <td><span class="dot"></span>Final Test</td>
+                    <td>Clark</td>
+                    <td>96% <span class="progress"><span style="width:96%"></span></span></td>
+                  </tr>
+                  <tr>
+                    <td>982063</td>
+                    <td><span class="dot green"></span>Ship</td>
+                    <td>Lewis</td>
+                    <td>100% <span class="progress"><span style="width:100%"></span></span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card panel">
+              <h3>Top Defect Categories</h3>
+              <div class="h-bars">
+                <div class="h-row"><span>Misalignment</span><div class="track"><span style="width:43%"></span></div><strong>43%</strong></div>
+                <div class="h-row"><span>Component</span><div class="track"><span style="width:28%"></span></div><strong>28%</strong></div>
+                <div class="h-row"><span>Calibration Error</span><div class="track"><span style="width:15%"></span></div><strong>15%</strong></div>
+                <div class="h-row"><span>Other</span><div class="track"><span style="width:14%"></span></div><strong>14%</strong></div>
+              </div>
+              <div class="footer">Total Count <strong style="color:#2270d7">214</strong></div>
+            </div>
+
+            <div class="card panel gray">
+              <h3>All Defect Categories</h3>
+              <div class="h-bars">
+                <div class="h-row"><span>Misalignment</span><div class="track"><span style="width:32%"></span></div><strong>32%</strong></div>
+                <div class="h-row"><span>Component Fault</span><div class="track"><span style="width:25%"></span></div><strong>25%</strong></div>
+                <div class="h-row"><span>Other</span><div class="track"><span style="width:18%"></span></div><strong>18%</strong></div>
+                <div class="h-row"><span>Material</span><div class="track"><span style="width:15%"></span></div><strong>15%</strong></div>
+                <div class="h-row"><span>Calibration Error</span><div class="track"><span style="width:10%"></span></div><strong>10%</strong></div>
+              </div>
+              <div class="footer">Source: Company Data • Updated 11:30 AM</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
